@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="description" content="CameraJovi - App de câmera moderno e intuitivo">
+  <title>CameraJovi - Câmera</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+</head>
+<body>
+  <div id="camera-app">
+    <!-- Barra Superior -->
+    <header id="top-bar">
+      <button id="btn-flash" class="top-icon" aria-label="Flash" title="Flash">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          <line x1="3" y1="21" x2="21" y2="3" />
+        </svg>
+      </button>
+      <button id="btn-hdr" class="top-icon" aria-label="HDR" title="HDR">
+        <svg class="icon-svg" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7v10M4 12h5M9 7v10" />
+          <path d="M12 7v10h2.5c2.5 0 3.5-1.5 3.5-5s-1-5-3.5-5H12z" />
+          <path d="M21 17v-10h3c1.5 0 2 1 2 2.5s-0.5 2.5-2 2.5h-3M24 12l2.5 5" />
+          <line class="hdr-slash" x1="2" y1="21" x2="26" y2="3" />
+        </svg>
+      </button>
+      <button id="btn-timer" class="top-icon" aria-label="Timer" title="Timer">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <line x1="3" y1="21" x2="21" y2="3" />
+        </svg>
+      </button>
+      <button id="btn-settings" class="top-icon" aria-label="Configurações" title="Configurações">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Visor da Câmera -->
+    <main id="viewfinder-container">
+      <video id="camera-preview" autoplay playsinline muted></video>
+      <canvas id="photo-canvas"></canvas>
+      <div id="flash-overlay"></div>
+      <div id="focus-indicator" class="hidden">
+        <div class="focus-ring"></div>
+      </div>
+      <!-- Indicador de gravação -->
+      <div id="recording-indicator" class="hidden">
+        <span class="rec-dot"></span>
+        <span id="rec-timer">00:00</span>
+      </div>
+      <!-- Timer countdown -->
+      <div id="timer-countdown" class="hidden">
+        <span id="countdown-number"></span>
+      </div>
+
+      <!-- Controles de Zoom -->
+      <div id="zoom-controls">
+        <button class="zoom-btn active" data-zoom="1">1x</button>
+        <button class="zoom-btn" data-zoom="2">2</button>
+        <button class="zoom-btn" data-zoom="10">10</button>
+      </div>
+    </main>
+
+    <!-- Modos de Câmera -->
+    <div id="camera-modes">
+      <div id="modes-scroll">
+        <button class="mode-btn active" data-mode="noite">Noite</button>
+        <button class="mode-btn" data-mode="retrato">Retrato</button>
+        <button class="mode-btn" data-mode="foto">Foto</button>
+        <button class="mode-btn" data-mode="video">Vídeo</button>
+        <button class="mode-btn" data-mode="pdf">PDF</button>
+      </div>
+    </div>
+
+    <!-- Controles Inferiores -->
+    <footer id="bottom-bar">
+      <button id="btn-gallery" class="bottom-icon" aria-label="Galeria" title="Galeria">
+        <div id="gallery-thumb">
+          <span class="material-icons-outlined">photo_library</span>
+        </div>
+      </button>
+
+      <button id="btn-capture" aria-label="Capturar" title="Capturar">
+        <div class="capture-ring">
+          <div class="capture-inner"></div>
+        </div>
+      </button>
+
+      <button id="btn-switch-camera" class="bottom-icon" aria-label="Trocar câmera" title="Trocar câmera">
+        <span class="material-icons-outlined">cameraswitch</span>
+      </button>
+    </footer>
+
+    <!-- Modal de Galeria Novo (Tema Claro) -->
+    <div id="gallery-modal" class="hidden clear-theme">
+      <!-- Cabeçalho Superior da Galeria -->
+      <div id="gallery-top-header">
+        <div id="gallery-top-tabs">
+          <button id="tab-top-photos" class="top-tab-btn active">Photos</button>
+          <button id="tab-top-albums" class="top-tab-btn">Albums</button>
+        </div>
+        <div id="gallery-top-actions">
+          <button id="gallery-btn-search" aria-label="Pesquisar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+          <button id="gallery-btn-menu" aria-label="Opções">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="5" r="1"></circle>
+              <circle cx="12" cy="12" r="1"></circle>
+              <circle cx="12" cy="19" r="1"></circle>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Conteúdo Principal da Galeria -->
+      <div id="gallery-main-content">
+        <!-- 1. Tela de Fotos (Aba FOTOS / Photos) -->
+        <div id="gallery-view-photos" class="gallery-view">
+          <div id="gallery-photos-empty" class="gallery-empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            <p>Nenhuma foto ou vídeo tirado ainda</p>
+          </div>
+          <div id="gallery-photos-container">
+            <!-- As seções de fotos agrupadas por dia serão injetadas dinamicamente aqui -->
+          </div>
+        </div>
+
+        <!-- 2. Tela de Álbuns (Aba ÁLBUNS / Albums) -->
+        <div id="gallery-view-albums" class="gallery-view hidden">
+          <div class="gallery-albums-grid cols-2">
+            <!-- Álbum Câmera -->
+            <div id="album-card-camera" class="album-card">
+              <div class="album-card-thumb" id="album-thumb-camera"></div>
+              <div class="album-card-info">
+                <h4>Câmera</h4>
+                <span>1,248</span>
+              </div>
+            </div>
+            <!-- Álbum Vídeos -->
+            <div id="album-card-videos" class="album-card">
+              <div class="album-card-thumb" id="album-thumb-videos">
+                <div class="play-overlay">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                  </svg>
+                </div>
+              </div>
+              <div class="album-card-info">
+                <h4>Vídeos</h4>
+                <span>84</span>
+              </div>
+            </div>
+            <!-- Álbum Favoritos -->
+            <div id="album-card-favorites" class="album-card">
+              <div class="album-card-thumb" id="album-thumb-favorites">
+                <div class="heart-overlay">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffd214">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+                  </svg>
+                </div>
+              </div>
+              <div class="album-card-info">
+                <h4>Favoritos</h4>
+                <span>12</span>
+              </div>
+            </div>
+            <!-- Álbum Capturas -->
+            <div id="album-card-captures" class="album-card">
+              <div class="album-card-thumb" id="album-thumb-captures">
+                <div class="watermark-badge">Marca d'água</div>
+              </div>
+              <div class="album-card-info">
+                <h4>Capturas</h4>
+                <span>356</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Seção de Ferramentas -->
+          <div class="tools-section">
+            <h3>Ferramentas</h3>
+            <div class="tools-list-card">
+              <div class="tool-list-item" id="tool-trash">
+                <div class="tool-item-left">
+                  <div class="tool-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </div>
+                  <span class="tool-name">Lixeira</span>
+                </div>
+                <div class="tool-item-right">
+                  <span class="tool-value">4.2 GB</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+              <div class="tool-list-item" id="tool-clean">
+                <div class="tool-item-left">
+                  <div class="tool-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                  </div>
+                  <span class="tool-name">Limpeza de espaço</span>
+                </div>
+                <div class="tool-item-right">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+              <div class="tool-list-item" id="tool-ai">
+                <div class="tool-item-left">
+                  <div class="tool-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+                      <circle cx="12" cy="5" r="2"></circle>
+                      <path d="M12 7v4M8 5h8"></path>
+                    </svg>
+                  </div>
+                  <span class="tool-name">Filtro com IA</span>
+                </div>
+                <div class="tool-item-right">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Subtela Filtros com IA -->
+        <div id="gallery-view-ia-filters" class="gallery-view hidden">
+          <div class="gallery-view-header-title">
+            <h3>Filtros com IA</h3>
+          </div>
+          <div id="ia-filters-empty" class="gallery-empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="10" rx="2"></rect>
+              <circle cx="12" cy="5" r="2"></circle>
+              <path d="M12 7v4M8 5h8"></path>
+            </svg>
+            <p>Nenhuma classificação de IA realizada ainda. Tire fotos nos modos Retrato, Noite ou PDF para ativar.</p>
+          </div>
+          <div class="gallery-albums-grid cols-2" id="dynamic-ai-albums-container">
+            <!-- Cards de álbuns de IA gerados dinamicamente via JS -->
+          </div>
+        </div>
+
+        <!-- 4. Subtela Dinâmica de Filtros IA -->
+        <div id="gallery-view-dynamic-ia" class="gallery-view hidden">
+          <div class="gallery-view-header-title">
+            <h3 id="dynamic-ia-title">Filtros com IA</h3>
+          </div>
+          <div id="dynamic-ia-empty" class="gallery-empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#8e8e93" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+            <p>Nenhuma mídia encontrada nesta categoria</p>
+          </div>
+          <div id="grid-photos-dynamic-ia" class="gallery-photo-grid cols-2">
+            <!-- Fotos filtradas injetadas dinamicamente -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Barra de Navegação Inferior da Galeria (Tabs) -->
+      <div id="gallery-footer-tabs">
+        <button id="tab-foot-photos" class="foot-tab-btn active">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" class="tab-icon-svg">
+            <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.96-2.36L6.5 17h11l-3.54-4.71z"></path>
+          </svg>
+          <span>FOTOS</span>
+        </button>
+        <button id="tab-foot-albums" class="foot-tab-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" class="tab-icon-svg">
+            <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"></path>
+          </svg>
+          <span>ÁLBUNS</span>
+        </button>
+      </div>
+
+      <!-- Modal Interno para Preview em Tela Cheia -->
+      <div id="gallery-image-detail" class="hidden">
+        <div id="gallery-detail-header">
+          <button id="btn-close-detail" aria-label="Voltar para a grade">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div class="detail-actions-right">
+            <button id="btn-favorite-detail" aria-label="Favoritar foto">
+              <svg class="heart-icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+              </svg>
+            </button>
+            <button id="btn-download-detail" aria-label="Baixar foto">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+            <button id="btn-delete-detail" aria-label="Deletar foto">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                <line x1="10" y1="11" x2="10" y2="17"></line>
+                <line x1="14" y1="11" x2="14" y2="17"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div id="gallery-detail-body">
+          <div class="detail-image-wrapper">
+            <img id="detail-image" alt="Detalhe da foto">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Configurações -->
+    <div id="settings-modal" class="hidden">
+      <div id="settings-header">
+        <button id="btn-close-settings" aria-label="Fechar configurações">
+          <span class="material-icons-outlined">close</span>
+        </button>
+        <h2>Configurações</h2>
+      </div>
+      <div id="settings-content">
+        <div class="setting-item">
+          <span>Resolução</span>
+          <select id="setting-resolution">
+            <option value="hd">HD (1280x720)</option>
+            <option value="fhd" selected>Full HD (1920x1080)</option>
+            <option value="4k">4K (3840x2160)</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <span>Grade</span>
+          <label class="toggle">
+            <input type="checkbox" id="setting-grid">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="setting-item">
+          <span>Som do obturador</span>
+          <label class="toggle">
+            <input type="checkbox" id="setting-sound" checked>
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grade do visor -->
+    <div id="grid-overlay" class="hidden">
+      <div class="grid-line grid-h1"></div>
+      <div class="grid-line grid-h2"></div>
+      <div class="grid-line grid-v1"></div>
+      <div class="grid-line grid-v2"></div>
+    </div>
+
+    <!-- Toast de notificação -->
+    <div id="toast" class="hidden"></div>
+
+    <!-- Barra de navegação virtual do Android -->
+    <div id="android-nav-bar">
+      <button id="android-btn-recents" class="android-nav-btn" aria-label="Aplicativos recentes">
+        <svg class="android-nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+        </svg>
+      </button>
+      <button id="android-btn-home" class="android-nav-btn" aria-label="Início">
+        <svg class="android-nav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+          <circle cx="12" cy="12" r="9"></circle>
+        </svg>
+      </button>
+      <button id="android-btn-back" class="android-nav-btn" aria-label="Voltar">
+        <svg class="android-nav-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 20 8 12 16 4"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
